@@ -204,11 +204,18 @@
             
             <h2>MA'LUMOTLARINGIZNI KIRITING</h2>
             
-            <form action="#" method="POST">
-                <input type="text" class="form-control" placeholder="F.I.SH.">
-                <input type="email" class="form-control" placeholder="Elektron manzil!">
-                <input type="password" class="form-control" placeholder="Parol">
-                <input type="password" class="form-control" placeholder="Parolni takror kiriting">
+            {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-danger{% endif %} py-2 mb-3" style="border-radius:0; font-size:14px;">
+                <i class="bi bi-exclamation-circle me-2"></i>{{ message }}
+            </div>
+            {% endfor %}
+            
+            <form action="{% url 'main:register' %}" method="POST">
+                {% csrf_token %}
+                <input type="text" name="username" class="form-control" placeholder="F.I.SH." required>
+                <input type="email" name="email" class="form-control" placeholder="Elektron manzil!" required>
+                <input type="password" name="password" class="form-control" placeholder="Parol" required>
+                <input type="password" name="confirm_password" class="form-control" placeholder="Parolni takror kiriting" required>
                 
                 <button type="submit" class="btn btn-custom">Yuborish</button>
             </form>

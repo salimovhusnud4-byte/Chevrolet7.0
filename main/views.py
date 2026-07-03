@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from .models import Car, HighlightCar
@@ -35,6 +36,29 @@ def user_logout(request):
 
 
 def register(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        confirm_password = request.POST.get('confirm_password')
+
+        if password != confirm_password:
+            messages.error(request, "Parollar mos tushmadi!")
+            return redirect('main:register')
+        
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Bu foydalanuvchi nomi band, boshqa ism kiriting!")
+            return redirect('main:register')
+            
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "Bu elektron manzil allaqachon ro'yxatdan o'tgan!")
+            return redirect('main:register')
+
+        user = User.objects.create_user(username=username, email=email, password=password)
+        login(request, user)
+        messages.success(request, "Muvaffaqiyatli ro'yxatdan o'tdingiz!")
+        return redirect('main:index')
+
     return render(request, 'main/register.html')
 
 
